@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Legacy Calculator</title>
+<style>
+:root{--navy:#152238;--navy2:#223554;--gold:#d7ad45;--goldlight:#f7e8b8;--cream:#fbf8f1;--ink:#1e2430;--muted:#677184;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eef1f6,#faf8f2);color:var(--ink);padding:24px}
+.app{width:min(920px,100%);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px rgba(21,34,56,.16)}
+.header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:34px 42px}
+.content{padding:38px 42px;display:grid;gap:30px}
+.control{background:var(--cream);border:1px solid #ece5d7;border-radius:18px;padding:22px}
+.control-top{display:flex;justify-content:space-between;align-items:baseline}
+.value{font-size:24px;font-weight:800;color:var(--navy)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.range-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{border-radius:18px;padding:24px}
+.gray{background:#f1f4f8}
+.gold{background:linear-gradient(135deg,var(--goldlight),var(--gold))}
+.label{text-transform:uppercase;font-size:13px;font-weight:700}
+.big{font-size:46px;font-weight:900;color:var(--navy)}
+.note{font-size:13px;color:#555}
+.assume{font-size:13px;color:#666;border-top:1px solid #ddd;padding-top:16px}
+@media(max-width:700px){.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+<h1>Family Legacy Calculator</h1>
+<p>Illustrates the potential long-term value of funding a child's policy for 20 years.</p>
+</div>
+<div class="content">
+<div class="control">
+<div class="control-top">
+<label>Child's Current Age</label>
+<div class="value"><span id="ageValue">1</span> years old</div>
+</div>
+<input id="age" type="range" min="1" max="18" value="1">
+<div class="range-labels"><span>1</span><span>18</span></div>
+</div>
+
+<div class="control">
+<div class="control-top">
+<label>Monthly Premium</label>
+<div class="value">$<span id="monthlyValue">250</span>/month</div>
+</div>
+<input id="monthly" type="range" min="250" max="1000" step="25" value="250">
+<div class="range-labels"><span>$250</span><span>$1,000</span></div>
+</div>
+
+<div class="results">
+<div class="box gray">
+<div class="label">Total Premiums</div>
+<div class="big" id="premiums">$60,000</div>
+<div class="note">240 monthly payments</div>
+</div>
+
+<div class="box gold">
+<div class="label">Legacy Value</div>
+<div class="big" id="legacy">$0</div>
+
+</div>
+</div>
+
+<div class="assume">
+<strong>Illustration assumptions:</strong> Gross premiums are paid monthly for 20 years. A 30% load is deducted from each premium, leaving 70% invested. Net contributions earn a hypothetical 5% annual return compounded monthly and continue compounding until age 90. This is an educational illustration only and is not a life insurance policy illustration or guaranteed death benefit.
+</div>
+</div>
+</div>
+
+<script>
+const age=document.getElementById('age');
+const monthly=document.getElementById('monthly');
+const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+
+function calc(){
+ const a=+age.value;
+ const m=+monthly.value;
+ document.getElementById('ageValue').textContent=a;
+ document.getElementById('monthlyValue').textContent=m.toLocaleString();
+
+ const totalPremium=m*240;
+ const invested=m*0.70;
+ const r=0.05/12;
+ const fv20=invested*((Math.pow(1+r,240)-1)/r);
+ const growMonths=Math.max(0,(90-(a+20))*12);
+ const legacy=fv20*Math.pow(1+r,growMonths);
+
+ document.getElementById('premiums').textContent=fmt.format(totalPremium);
+ document.getElementById('legacy').textContent=fmt.format(legacy);
+}
+age.oninput=calc;
+monthly.oninput=calc;
+calc();
+</script>
+</body>
+</html>
